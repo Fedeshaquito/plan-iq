@@ -211,6 +211,29 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
 .hline .hs .w{color:var(--redo);font-weight:700;display:block}
 .btn.sm{font-size:13px;padding:5px 10px}
 @media (max-width:600px){.hline{grid-template-columns:2.4em minmax(0,1fr) auto}.hline .hs{grid-column:2;grid-row:2}.hline .btn{grid-column:3;grid-row:1}}
+/* finales, notas y vencimientos */
+.alerts{display:flex;flex-wrap:wrap;gap:6px}
+.alert{font:inherit;font-size:13.5px;border:1.5px solid var(--redo-bd);background:var(--redo-bg);color:var(--ink);border-radius:8px;padding:5px 10px;cursor:pointer;text-align:left}
+.alert b{font-family:var(--f-display);font-size:16px}
+.vline{color:var(--muted)}
+.vline.soon,.vline.out{color:var(--redo);font-weight:700}
+.fsec{gap:12px}
+.prom{display:flex;flex-wrap:wrap;gap:8px 34px;align-items:baseline}
+.prom .hint,.prom .empty{flex-basis:100%;margin:0}
+.pnum{display:flex;align-items:baseline;gap:8px}
+.pnum strong{font-family:var(--f-display);font-size:clamp(34px,5vw,44px);line-height:1;font-variant-numeric:tabular-nums}
+.pnum span{color:var(--muted);font-size:14px}
+.fh{font-size:20px;text-transform:uppercase;letter-spacing:.05em;margin-top:4px}
+.flist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.frow{width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--fin-bg);border:1.5px solid var(--fin-bd);border-radius:8px;padding:8px 10px;cursor:pointer;display:grid;grid-template-columns:1.5em 2.6em minmax(0,1fr);gap:4px 8px;align-items:baseline}
+.frow.out,.frow.soon{border-color:var(--redo-bd);box-shadow:inset 4px 0 0 var(--redo)}
+.frow .rk{font-family:var(--f-display);font-weight:700;font-size:16px;color:var(--muted)}
+.frow .n{font-family:var(--f-display);font-weight:700;font-size:21px}
+.fm{display:grid;gap:2px;font-size:14px}
+.fm small{color:var(--muted);font-size:13px}
+.fm small.soon,.fm small.out{color:var(--redo);font-weight:700}
+.fm .hab{color:var(--ink)}
+.nf p{margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -221,7 +244,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
     <div>
       <div class="eyebrow">UTN · Plan de estudios</div>
       <h1>Ingeniería Química</h1>
-      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. El porcentaje de carrera se calcula por horas del plan: las electivas suman hasta las 12 h exigidas y la PPS se muestra aparte. Lo que cargás se guarda en este navegador.</p>
+      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. Con el ícono <b>i</b> también cargás la nota de las aprobadas, los aplazos y la fecha en que vence cada regularidad: abajo del mapa ves tu promedio y qué final te conviene rendir primero. El porcentaje de carrera se calcula por horas del plan: las electivas suman hasta las 12 h exigidas y la PPS se muestra aparte. Lo que cargás se guarda en este navegador.</p>
     </div>
   </header>
 
@@ -232,6 +255,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
       <div class="bar" id="bar" aria-hidden="true"></div>
       <div class="legend" id="legend"></div>
       <div class="stats" id="stats"></div>
+      <div class="alerts" id="alerts" hidden></div>
     </div>
     <div class="box">
       <div class="eyebrow">Podés cursar ahora</div>
@@ -250,6 +274,15 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
 
   <main class="map" id="map"></main>
 
+  <section class="box fsec" id="finales" aria-label="Finales y notas">
+    <div class="hhead">
+      <h2>Finales y promedio</h2>
+      <span class="hint">La nota, los aplazos y el vencimiento se cargan desde el ícono <b>i</b> de cada materia.</span>
+    </div>
+    <div class="prom" id="prom"></div>
+    <div id="fbody"></div>
+  </section>
+
   <section class="box hsec" id="horarios" aria-label="Horarios de cursado">
     <div class="hhead">
       <h2>Horarios de cursado</h2>
@@ -266,7 +299,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
 
   <details class="backup">
     <summary>Respaldo y reinicio</summary>
-    <p class="hint" style="margin:8px 0 0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado.</p>
+    <p class="hint" style="margin:8px 0 0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado, tus notas y los vencimientos.</p>
     <textarea id="code" aria-label="Código de respaldo" placeholder="Pegá acá un código de respaldo"></textarea>
     <div class="brow">
       <button class="btn" type="button" id="bCopy">Copiar mi código</button>
@@ -367,6 +400,44 @@ let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { st = {}; }
 let filter = 'all', open = null;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} };
+
+// ---------- Notas, aplazos y vencimientos ----------
+// Se guardan aparte (XKEY) para no tocar el formato de KEY: los datos viejos siguen andando igual.
+// nota: nota de cada aprobada (promoción o final) · apl: notas de finales desaprobados · venc: fecha 'AAAA-MM-DD' en que vence la regularidad
+const XKEY = 'iq-utn-extra-v1';
+const AVISO_DIAS = 60;
+const DATE_RE = /^\d{4}-\d\d-\d\d$/;
+const validNota = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isInteger(+v) && +v >= 1 && +v <= 10;
+function cleanExtra(o){
+  const out = {nota:{}, apl:{}, venc:{}};
+  if (!o || typeof o !== 'object') return out;
+  Object.entries(o.nota || {}).forEach(([k,v]) => { if (BY[k] && validNota(v)) out.nota[k] = +v; });
+  Object.entries(o.apl || {}).forEach(([k,v]) => { if (BY[k] && Array.isArray(v)) { const a = v.filter(validNota).map(Number).slice(0, 20); if (a.length) out.apl[k] = a; } });
+  Object.entries(o.venc || {}).forEach(([k,v]) => { if (BY[k] && typeof v === 'string' && DATE_RE.test(v)) out.venc[k] = v; });
+  return out;
+}
+let ex = cleanExtra(null);
+try { ex = cleanExtra(JSON.parse(localStorage.getItem(XKEY) || '{}')); } catch(e) {}
+const saveEx = () => { try { localStorage.setItem(XKEY, JSON.stringify(ex)); } catch(e){} };
+const exEmpty = () => !Object.keys(ex.nota).length && !Object.keys(ex.apl).length && !Object.keys(ex.venc).length;
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const daysTo = s => { const t = new Date(); t.setHours(0,0,0,0); return Math.round((parseD(s) - t) / 864e5); };
+const fmtD = s => s.split('-').reverse().join('/');
+// Solo cuenta para materias en "debe final"
+function vencInfo(id){
+  if (st[id] !== 'final' || !ex.venc[id]) return null;
+  const d = daysTo(ex.venc[id]);
+  return {d, lvl: d < 0 ? 'out' : d <= AVISO_DIAS ? 'soon' : 'ok', fecha: fmtD(ex.venc[id])};
+}
+const vencTxt = v => v.d < 0 ? `Regularidad vencida el ${v.fecha}` : v.d === 0 ? 'La regularidad vence hoy' : `Vence el ${v.fecha} (${v.d === 1 ? 'mañana' : 'en ' + v.d + ' días'})`;
+const fmtN = x => x.toFixed(2).replace('.', ',');
+function promedios(){
+  const notas = PLAN.filter(m => st[m.id] === 'aprobada' && ex.nota[m.id] != null).map(m => ex.nota[m.id]);
+  const apl = PLAN.filter(m => st[m.id] && ex.apl[m.id]).flatMap(m => ex.apl[m.id]);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  return {n: notas.length, na: apl.length, sin: notas.length ? avg(notas) : null, con: notas.length ? avg([...notas, ...apl]) : null,
+    faltan: PLAN.filter(m => st[m.id] === 'aprobada' && ex.nota[m.id] == null).length};
+}
 
 const isOkCursada = id => st[id] === 'aprobada' || st[id] === 'final';
 const isOkAprob = id => st[id] === 'aprobada';
@@ -480,9 +551,26 @@ function clashLine(m){
 const ovTxt = (o, ov) => ov.map(([x, y]) => `${DAYS_L[x[0]]}: esta de ${x[1]} a ${x[2]} y la ${o} de ${y[1]} a ${y[2]}`).join('; ');
 const SUGERENCIA = '<b>Sugerencia: hablá con los profesores.</b> Por lo general algunos te dejan cursarla o rendirla igual sin necesidad de asistir a todas las clases.';
 
+// Qué final rendir primero: para cada final pendiente, qué materias pasarías a poder cursar si lo aprobás.
+// Orden: más materias habilitadas ya; si empatan, más materias que lo piden aprobado más adelante; después, el que vence antes.
+function prioridadFinales(){
+  const before = new Set(optionIds());
+  return PLAN.filter(m => st[m.id] === 'final').map(f => {
+    st[f.id] = 'aprobada';
+    const hab = PLAN.filter(m => m.id !== f.id && !before.has(m.id) && needsTaking(m) && canTake(m)).map(m => m.id);
+    st[f.id] = 'final';
+    const luego = PLAN.filter(m => m.a.includes(f.id) && st[m.id] !== 'aprobada' && !hab.includes(m.id)).map(m => m.id);
+    return {id:f.id, hab, luego, v:vencInfo(f.id)};
+  }).sort((a, b) => b.hab.length - a.hab.length || b.luego.length - a.luego.length ||
+    (a.v ? a.v.d : 1e9) - (b.v ? b.v.d : 1e9) || PLAN.indexOf(BY[a.id]) - PLAN.indexOf(BY[b.id]));
+}
+const habTxt = f => f.hab.length ? `<span class="hab">Te habilita a cursar ${f.hab.length === 1 ? '1 materia' : f.hab.length + ' materias'}: <b>${f.hab.join(', ')}</b></span>` : 'No te habilita ninguna materia nueva por ahora';
+
 function metaLine(m){
   const s = st[m.id], ok = canTake(m);
-  if (s && s !== 'recursar') return `<span class="tag">${STATES[s].label}</span>` + (ok ? '' : `<br><span class="warnline">⚠ Faltan correlativas: ${missingText(m)}</span>`) + clashLine(m);
+  if (s && s !== 'recursar') { const v = vencInfo(m.id);
+    return `<span class="tag">${STATES[s].label}${s === 'aprobada' && ex.nota[m.id] != null ? ' · ' + ex.nota[m.id] : ''}</span>` + (ok ? '' : `<br><span class="warnline">⚠ Faltan correlativas: ${missingText(m)}</span>`) +
+      (v ? `<br><span class="vline ${v.lvl}">${v.lvl === 'ok' ? 'Vence ' + v.fecha : '⏳ ' + vencTxt(v)}</span>` : '') + clashLine(m); }
   const pre = s === 'recursar' ? `<span class="tag">Recursar</span> · ` : '';
   if (ok) return pre + `<span class="tag">${m.c.length||m.a.length ? 'Disponible' : 'Sin correlativas'}</span>` + clashLine(m);
   return pre + 'Falta ' + missingText(m);
@@ -544,13 +632,19 @@ function renderSummary(){
   const elecH = Math.min(elecAll, HORAS_ELECTIVAS);
   const nOb = OBLIG.filter(m => st[m.id] === 'aprobada').length;
   const pps = st['PPS'] === 'aprobada';
+  const pr = promedios();
   document.getElementById('pct').innerHTML =
     `<strong>${pctTxt(hs.aprobada)}</strong><span>de la carrera aprobada` +
     (hs.final ? `<br><small>${pctTxt(hs.aprobada + hs.final)} si contás las que debés final</small>` : '') + `</span>`;
   document.getElementById('stats').innerHTML =
     `<span><strong>${nOb}</strong> de ${OBLIG.length} obligatorias aprobadas</span>` +
     `<span><strong>${elecH}/${HORAS_ELECTIVAS}</strong> h de electivas${elecAll > HORAS_ELECTIVAS ? ` (tenés ${elecAll} h; el excedente no suma)` : elecH >= HORAS_ELECTIVAS ? ' (cumplidas)' : ''}</span>` +
-    `<span><strong>PPS</strong> ${pps ? 'aprobada' : 'pendiente'}</span>`;
+    `<span><strong>PPS</strong> ${pps ? 'aprobada' : 'pendiente'}</span>` +
+    (pr.n ? `<span><strong>${fmtN(pr.sin)}</strong> de promedio${pr.na ? ` (${fmtN(pr.con)} con aplazos)` : ''}</span>` : '');
+  const al = PLAN.map(m => ({m, v:vencInfo(m.id)})).filter(x => x.v && x.v.lvl !== 'ok').sort((a, b) => a.v.d - b.v.d);
+  const ae = document.getElementById('alerts');
+  ae.hidden = !al.length;
+  ae.innerHTML = al.map(({m, v}) => `<button type="button" class="alert" data-open="${m.id}"><b>${m.id}</b> ${esc(m.name)}: ${v.d < 0 ? 'regularidad vencida' : v.d === 0 ? 'la regularidad vence hoy' : 'la regularidad vence ' + (v.d === 1 ? 'mañana' : 'en ' + v.d + ' días')}</button>`).join('');
   const av = PLAN.filter(m => needsTaking(m) && canTake(m));
   document.getElementById('availList').innerHTML = av.length
     ? av.map(m => { const ch = clashWith(m.id, activeIds()).length;
@@ -580,11 +674,48 @@ function renderPanel(){
       ${CYCLE.map(k => `<button type="button" class="pbtn" data-set="${k||''}" aria-pressed="${s===k}"${k && !ok ? ' disabled' : ''}><span class="sw ${k||'none'}"></span>${k?STATES[k].label:'Sin cargar'}</button>`).join('')}
     </div>
     <div class="verdict ${ok?'yes':'no'}">${ok ? (m.c.length||m.a.length ? '<b>Podés cursarla.</b> Cumplís todas las correlativas.' : '<b>Podés cursarla.</b> No tiene correlativas.') : '<b>Todavía no podés cursarla.</b> Te faltan las marcadas con ✗. Hasta que las cargues, solo puede quedar sin cargar.'}</div>
+    ${extraSection(m)}
     ${horSection(m)}
     ${m.c.length ? `<div class="psec"><h4>Cursadas (regular o aprobada)</h4><ul class="rlist">${m.c.map(r=>reqItem(r,'c')).join('')}</ul></div>` : ''}
     ${m.a.length ? `<div class="psec"><h4>Aprobadas</h4><ul class="rlist">${m.a.map(r=>reqItem(r,'a')).join('')}</ul></div>` : ''}
     ${unl.length ? `<div class="psec"><h4>Es correlativa de</h4><ul class="rlist">${unl.map(u => { const um = BY[u], uok = canTake(um); return `<li><button type="button" data-open="${u}"><span class="mk ${uok?'ok':''}">${uok?'✓':'·'}</span><span class="n">${u}</span><span>${esc(um.name)}</span></button></li>`; }).join('')}</ul></div>` : ''}
   `;
+}
+
+// ---------- Nota, aplazos y vencimiento en el panel ----------
+let xerr = '', xerrFor = null;
+function extraSection(m){
+  const s = st[m.id];
+  if (!s || s === 'cursando') return '';
+  if (xerrFor !== m.id) { xerr = ''; xerrFor = m.id; }
+  let h = '';
+  if (s === 'aprobada') h += `<label>Nota (promoción o final)<input id="xnota" type="number" min="1" max="10" step="1" inputmode="numeric" value="${ex.nota[m.id] ?? ''}" placeholder="1 a 10"></label>`;
+  if (s === 'final') {
+    const v = vencInfo(m.id), f = prioridadFinales().find(x => x.id === m.id);
+    h += `<label>La regularidad vence el<input id="xvenc" type="date" value="${ex.venc[m.id] || ''}"></label>` +
+      (v ? `<p class="vline ${v.lvl}">${v.lvl === 'ok' ? '' : '⏳ '}${vencTxt(v)}</p>` : `<p class="hint">Fijate la fecha en el autogestión o en bedelía. Te avisa cuando falten ${AVISO_DIAS} días o menos.</p>`) +
+      `<p>Si la aprobás: ${habTxt(f)}.</p>`;
+  }
+  h += `<label>Aplazos: notas de finales desaprobados, separadas por coma<input id="xapl" type="text" inputmode="numeric" value="${(ex.apl[m.id] || []).join(', ')}" placeholder="Ej.: 2, 4 (vacío si no tuviste)"></label>`;
+  return `<div class="psec hed nf"><h4>${s === 'aprobada' ? 'Nota y aplazos' : s === 'final' ? 'Final pendiente' : 'Aplazos'}</h4>${h}<p class="herr" role="alert">${esc(xerr)}</p></div>`;
+}
+function onExtraChange(t){
+  const id = open, v = t.value.trim();
+  xerr = ''; xerrFor = id;
+  if (t.id === 'xnota') {
+    if (!v) delete ex.nota[id];
+    else if (validNota(v)) ex.nota[id] = +v;
+    else xerr = 'La nota tiene que ser un número entero del 1 al 10.';
+  } else if (t.id === 'xvenc') {
+    if (!v) delete ex.venc[id]; else if (DATE_RE.test(v)) ex.venc[id] = v; else xerr = 'Esa fecha no es válida.';
+  } else {
+    const a = v.split(/[\s,;]+/).filter(Boolean);
+    if (a.every(validNota)) { if (a.length) ex.apl[id] = a.map(Number); else delete ex.apl[id]; }
+    else xerr = 'Los aplazos tienen que ser notas enteras del 1 al 10, separadas por coma.';
+  }
+  if (!xerr) saveEx();
+  renderAll();
+  const el = document.getElementById(t.id); el && el.focus({preventScroll:true});
 }
 
 // ---------- Horario en el panel ----------
@@ -697,6 +828,24 @@ function renderHorList(y){
   }).join('') + '</div>';
 }
 
+function renderFinales(){
+  const p = promedios();
+  document.getElementById('prom').innerHTML = p.n
+    ? `<div class="pnum"><strong>${fmtN(p.sin)}</strong><span>promedio sin aplazos</span></div>
+       <div class="pnum"><strong>${fmtN(p.con)}</strong><span>promedio con aplazos${p.na ? ` (${p.na === 1 ? '1 aplazo' : p.na + ' aplazos'})` : ''}</span></div>
+       <p class="hint">Sobre ${p.n === 1 ? '1 nota cargada' : p.n + ' notas cargadas'}${p.faltan ? `. Te falta la nota de ${p.faltan === 1 ? '1 materia aprobada' : p.faltan + ' materias aprobadas'}` : ''}${p.na ? '' : '. Si tuviste aplazos, cargalos en la materia para ver el promedio con aplazos'}.</p>`
+    : `<p class="empty">Todavía no cargaste notas.${p.faltan ? ` Tenés ${p.faltan === 1 ? '1 materia aprobada' : p.faltan + ' materias aprobadas'}: abrí cada una con el ícono <b>i</b> y poné su nota.` : ' Cuando apruebes materias, cargá la nota desde el ícono <b>i</b>.'}</p>`;
+  const pr = prioridadFinales();
+  document.getElementById('fbody').innerHTML = pr.length
+    ? `<h3 class="fh">Qué final rendir primero</h3>
+       <p class="hint" style="margin:0 0 6px">Primero los que más materias te habilitan a cursar apenas los aprobás. Si empatan, el que más materias piden aprobado más adelante, y después el que vence antes. Solo mira las correlativas para cursar del plan.</p>
+       <ul class="flist">${pr.map((f, i) => `<li><button type="button" class="frow${f.v && f.v.lvl !== 'ok' ? ' ' + f.v.lvl : ''}" data-open="${f.id}">
+         <span class="rk">${i + 1}°</span><span class="n">${f.id}</span><span class="fm"><b>${esc(BY[f.id].name)}</b>
+         <small>${habTxt(f)}${f.luego.length ? ` · Más adelante la piden aprobada: ${f.luego.join(', ')}` : ''}</small>
+         <small class="${f.v ? f.v.lvl : ''}">${f.v ? (f.v.lvl === 'ok' ? '' : '⏳ ') + vencTxt(f.v) : 'Sin fecha de vencimiento cargada'}</small></span></button></li>`).join('')}</ul>`
+    : '<p class="empty">No debés ningún final. Cuando marques una materia como <b>debe final</b> (amarillo), aparece acá ordenada por prioridad.</p>';
+}
+
 function applyFocus(){
   const map = document.getElementById('map');
   map.classList.toggle('focus', !!open);
@@ -721,7 +870,7 @@ function setState(id, k){
   if (k) st[id] = k; else delete st[id];
   save(); renderAll();
 }
-function renderAll(){ renderMap(); renderSummary(); renderPanel(); renderHor(); }
+function renderAll(){ renderMap(); renderSummary(); renderPanel(); renderFinales(); renderHor(); }
 
 document.addEventListener('click', e => {
   const he = e.target.closest('[data-hedit]');
@@ -753,7 +902,8 @@ document.addEventListener('click', e => {
   if (f) { filter = f.dataset.f; document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b === f)); applyFilter(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { open = null; renderPanel(); applyFocus(); } });
-document.addEventListener('change', e => { if (e.target.id === 'hopt') { hopt = e.target.checked; renderHor(); const c = document.getElementById('hopt'); c && c.focus(); } });
+document.addEventListener('change', e => { if (['xnota','xvenc','xapl'].includes(e.target.id)) { onExtraChange(e.target); return; }
+  if (e.target.id === 'hopt') { hopt = e.target.checked; renderHor(); const c = document.getElementById('hopt'); c && c.focus(); } });
 const hmsg = t => document.getElementById('hmsg').textContent = t;
 document.getElementById('bHorReset').onclick = () => {
   const n = Object.keys(horEdit).length;
@@ -765,7 +915,7 @@ document.getElementById('bHorResetOk').onclick = () => { horEdit = {}; saveHor()
 // respaldo
 const msg = t => document.getElementById('msg').textContent = t;
 document.getElementById('bCopy').onclick = () => {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(Object.keys(horEdit).length ? {st, hor:horEdit} : st))));
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(Object.keys(horEdit).length || !exEmpty() ? {st, ...(Object.keys(horEdit).length ? {hor:horEdit} : {}), ...(exEmpty() ? {} : {ex})} : st))));
   const ta = document.getElementById('code'); ta.value = code;
   navigator.clipboard?.writeText(code).then(() => msg('Código copiado.'), () => { ta.select(); msg('Seleccioná y copiá el código del cuadro.'); })
     ?? (ta.select(), msg('Seleccioná y copiá el código del cuadro.'));
@@ -777,11 +927,12 @@ document.getElementById('bLoad').onclick = () => {
     const clean = {}; Object.entries(isNew ? obj.st : obj).forEach(([k,v]) => { if (BY[k] && STATES[v]) clean[k] = v; });
     st = clean; save();
     const hn = isNew && obj.hor ? Object.keys(horEdit = cleanHor(obj.hor)).length : 0; if (hn) saveHor();
-    renderAll(); msg(`Listo, se cargaron ${Object.keys(clean).length} materias${hn ? ` y ${hn} horarios editados` : ''}.`);
+    const xn = isNew && obj.ex ? ((ex = cleanExtra(obj.ex)), saveEx(), Object.keys(ex.nota).length) : 0;
+    renderAll(); msg(`Listo, se cargaron ${Object.keys(clean).length} materias${hn ? `, ${hn} horarios editados` : ''}${xn ? `, ${xn} notas` : ''}.`);
   } catch(e) { msg('Ese código no es válido. Copialo de nuevo completo desde el otro dispositivo.'); }
 };
-document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados.'); };
-document.getElementById('bResetOk').onclick = () => { st = {}; save(); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
+document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados, las notas y los vencimientos.'); };
+document.getElementById('bResetOk').onclick = () => { st = {}; save(); ex = cleanExtra(null); saveEx(); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
 
 renderAll();
 </script>
