@@ -244,7 +244,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
     <div>
       <div class="eyebrow">UTN · Plan de estudios</div>
       <h1>Ingeniería Química</h1>
-      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. Con el ícono <b>i</b> también cargás la nota de las aprobadas, los aplazos y la fecha en que vence cada regularidad: abajo del mapa ves tu promedio y qué final te conviene rendir primero. El porcentaje de carrera se calcula por horas del plan: las electivas suman hasta las 12 h exigidas y la PPS se muestra aparte. Lo que cargás se guarda en este navegador.</p>
+      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. Con el ícono <b>i</b> también cargás la nota de las aprobadas y los aplazos: abajo del mapa ves tu promedio y qué final te conviene rendir primero. El porcentaje de carrera se calcula por horas del plan: las electivas suman hasta las 12 h exigidas y la PPS se muestra aparte. Lo que cargás se guarda en este navegador.</p>
     </div>
   </header>
 
@@ -277,7 +277,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
   <section class="box fsec" id="finales" aria-label="Finales y notas">
     <div class="hhead">
       <h2>Finales y promedio</h2>
-      <span class="hint">La nota, los aplazos y el vencimiento se cargan desde el ícono <b>i</b> de cada materia.</span>
+      <span class="hint">La nota y los aplazos se cargan desde el ícono <b>i</b> de cada materia.</span>
     </div>
     <div class="prom" id="prom"></div>
     <div id="fbody"></div>
@@ -299,7 +299,7 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
 
   <details class="backup">
     <summary>Respaldo y reinicio</summary>
-    <p class="hint" style="margin:8px 0 0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado, tus notas y los vencimientos.</p>
+    <p class="hint" style="margin:8px 0 0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado, y tus notas.</p>
     <textarea id="code" aria-label="Código de respaldo" placeholder="Pegá acá un código de respaldo"></textarea>
     <div class="brow">
       <button class="btn" type="button" id="bCopy">Copiar mi código</button>
@@ -406,6 +406,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 // nota: nota de cada aprobada (promoción o final) · apl: notas de finales desaprobados · venc: fecha 'AAAA-MM-DD' en que vence la regularidad
 const XKEY = 'iq-utn-extra-v1';
 const AVISO_DIAS = 60;
+// Vencimiento de regularidades: listo pero apagado por ahora (pedido de Federico). Poné true para activarlo.
+const VENC = false;
 const DATE_RE = /^\d{4}-\d\d-\d\d$/;
 const validNota = v => (typeof v === 'number' || (typeof v === 'string' && v.trim() !== '')) && Number.isInteger(+v) && +v >= 1 && +v <= 10;
 function cleanExtra(o){
@@ -425,7 +427,7 @@ const daysTo = s => { const t = new Date(); t.setHours(0,0,0,0); return Math.rou
 const fmtD = s => s.split('-').reverse().join('/');
 // Solo cuenta para materias en "debe final"
 function vencInfo(id){
-  if (st[id] !== 'final' || !ex.venc[id]) return null;
+  if (!VENC || st[id] !== 'final' || !ex.venc[id]) return null;
   const d = daysTo(ex.venc[id]);
   return {d, lvl: d < 0 ? 'out' : d <= AVISO_DIAS ? 'soon' : 'ok', fecha: fmtD(ex.venc[id])};
 }
@@ -692,9 +694,9 @@ function extraSection(m){
   if (s === 'aprobada') h += `<label>Nota (promoción o final)<input id="xnota" type="number" min="1" max="10" step="1" inputmode="numeric" value="${ex.nota[m.id] ?? ''}" placeholder="1 a 10"></label>`;
   if (s === 'final') {
     const v = vencInfo(m.id), f = prioridadFinales().find(x => x.id === m.id);
-    h += `<label>La regularidad vence el<input id="xvenc" type="date" value="${ex.venc[m.id] || ''}"></label>` +
-      (v ? `<p class="vline ${v.lvl}">${v.lvl === 'ok' ? '' : '⏳ '}${vencTxt(v)}</p>` : `<p class="hint">Fijate la fecha en el autogestión o en bedelía. Te avisa cuando falten ${AVISO_DIAS} días o menos.</p>`) +
-      `<p>Si la aprobás: ${habTxt(f)}.</p>`;
+    if (VENC) h += `<label>La regularidad vence el<input id="xvenc" type="date" value="${ex.venc[m.id] || ''}"></label>` +
+      (v ? `<p class="vline ${v.lvl}">${v.lvl === 'ok' ? '' : '⏳ '}${vencTxt(v)}</p>` : `<p class="hint">Fijate la fecha en el autogestión o en bedelía. Te avisa cuando falten ${AVISO_DIAS} días o menos.</p>`);
+    h += `<p>Si la aprobás: ${habTxt(f)}.</p>`;
   }
   h += `<label>Aplazos: notas de finales desaprobados, separadas por coma<input id="xapl" type="text" inputmode="numeric" value="${(ex.apl[m.id] || []).join(', ')}" placeholder="Ej.: 2, 4 (vacío si no tuviste)"></label>`;
   return `<div class="psec hed nf"><h4>${s === 'aprobada' ? 'Nota y aplazos' : s === 'final' ? 'Final pendiente' : 'Aplazos'}</h4>${h}<p class="herr" role="alert">${esc(xerr)}</p></div>`;
@@ -838,11 +840,11 @@ function renderFinales(){
   const pr = prioridadFinales();
   document.getElementById('fbody').innerHTML = pr.length
     ? `<h3 class="fh">Qué final rendir primero</h3>
-       <p class="hint" style="margin:0 0 6px">Primero los que más materias te habilitan a cursar apenas los aprobás. Si empatan, el que más materias piden aprobado más adelante, y después el que vence antes. Solo mira las correlativas para cursar del plan.</p>
+       <p class="hint" style="margin:0 0 6px">Primero los que más materias te habilitan a cursar apenas los aprobás. Si empatan, el que más materias piden aprobado más adelante${VENC ? ', y después el que vence antes' : ''}. Solo mira las correlativas para cursar del plan.</p>
        <ul class="flist">${pr.map((f, i) => `<li><button type="button" class="frow${f.v && f.v.lvl !== 'ok' ? ' ' + f.v.lvl : ''}" data-open="${f.id}">
          <span class="rk">${i + 1}°</span><span class="n">${f.id}</span><span class="fm"><b>${esc(BY[f.id].name)}</b>
          <small>${habTxt(f)}${f.luego.length ? ` · Más adelante la piden aprobada: ${f.luego.join(', ')}` : ''}</small>
-         <small class="${f.v ? f.v.lvl : ''}">${f.v ? (f.v.lvl === 'ok' ? '' : '⏳ ') + vencTxt(f.v) : 'Sin fecha de vencimiento cargada'}</small></span></button></li>`).join('')}</ul>`
+         ${VENC ? `<small class="${f.v ? f.v.lvl : ''}">${f.v ? (f.v.lvl === 'ok' ? '' : '⏳ ') + vencTxt(f.v) : 'Sin fecha de vencimiento cargada'}</small>` : ''}</span></button></li>`).join('')}</ul>`
     : '<p class="empty">No debés ningún final. Cuando marques una materia como <b>debe final</b> (amarillo), aparece acá ordenada por prioridad.</p>';
 }
 
@@ -931,7 +933,7 @@ document.getElementById('bLoad').onclick = () => {
     renderAll(); msg(`Listo, se cargaron ${Object.keys(clean).length} materias${hn ? `, ${hn} horarios editados` : ''}${xn ? `, ${xn} notas` : ''}.`);
   } catch(e) { msg('Ese código no es válido. Copialo de nuevo completo desde el otro dispositivo.'); }
 };
-document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados, las notas y los vencimientos.'); };
+document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados y las notas.'); };
 document.getElementById('bResetOk').onclick = () => { st = {}; save(); ex = cleanExtra(null); saveEx(); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
 
 renderAll();
