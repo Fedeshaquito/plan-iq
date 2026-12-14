@@ -67,6 +67,9 @@ header.top{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-con
 .sw.recursar{background:var(--redo-bg);border-color:var(--redo-bd)}
 .sw.cursando{background:var(--now-bg);border-color:var(--now-bd)}
 .sw.none{background:var(--card);border-color:var(--line)}
+.pct{display:flex;align-items:baseline;gap:10px;font-size:15px;line-height:1.25}
+.pct strong{font-family:var(--f-display);font-size:clamp(38px,6vw,52px);line-height:1;font-variant-numeric:tabular-nums}
+.pct small{color:var(--muted);font-size:13px}
 .stats{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted)}
 .stats strong{color:var(--ink);font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -218,13 +221,14 @@ textarea{width:100%;min-height:70px;margin-top:10px;font:12px/1.4 ui-monospace,M
     <div>
       <div class="eyebrow">UTN · Plan de estudios</div>
       <h1>Ingeniería Química</h1>
-      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. Lo que cargás se guarda en este navegador.</p>
+      <p class="how">Tocá una materia disponible para cambiar su estado: <b>aprobada</b> (verde), <b>debés final</b> (amarillo), <b>recursar</b> (rojo), <b>cursando</b> (azul) y de nuevo <b>sin cargar</b>. El ícono <b>i</b> muestra sus correlativas y su horario. Si una materia se superpone en horario con otra que estás cursando, aparece marcada con ⏰. El porcentaje de carrera se calcula por horas del plan: las electivas suman hasta las 12 h exigidas y la PPS se muestra aparte. Lo que cargás se guarda en este navegador.</p>
     </div>
   </header>
 
   <section class="summary" aria-label="Resumen">
     <div class="box">
       <div class="eyebrow">Avance de la carrera</div>
+      <div class="pct" id="pct"></div>
       <div class="bar" id="bar" aria-hidden="true"></div>
       <div class="legend" id="legend"></div>
       <div class="stats" id="stats"></div>
@@ -511,19 +515,42 @@ function renderMap(){
   applyFocus(); applyFilter();
 }
 
+// Porcentaje de carrera: ponderado por horas anuales del plan (obligatorias 1 a 41 + 12 h de electivas).
+// Las electivas suman solo hasta HORAS_ELECTIVAS: el excedente no cuenta. La PPS (150 h reloj) va aparte.
+const OBLIG = PLAN.filter(m => m.y !== 'E' && typeof m.h === 'number');
+const ELECT = PLAN.filter(m => m.y === 'E');
+const TOTAL_H = OBLIG.reduce((a,m) => a + m.h, 0) + HORAS_ELECTIVAS;
+function horasPorEstado(order){
+  const out = {}; let elecLeft = HORAS_ELECTIVAS;
+  order.forEach(k => {
+    const ob = OBLIG.filter(m => st[m.id] === k).reduce((a,m) => a + m.h, 0);
+    const el = Math.min(elecLeft, ELECT.filter(m => st[m.id] === k).reduce((a,m) => a + m.h, 0));
+    elecLeft -= el; out[k] = ob + el;
+  });
+  return out;
+}
+const pctTxt = h => { const p = h / TOTAL_H * 100; return (h > 0 && p < 1 ? Math.round(p*10)/10 : Math.floor(p)) + '%'; };
+
 function renderSummary(){
   const ob = PLAN.filter(m => m.y !== 'E');
   const cnt = k => ob.filter(m => (st[m.id]||null) === k).length;
   const order = ['aprobada','final','cursando','recursar'];
   const col = {aprobada:'var(--ok-bd)',final:'var(--fin-bd)',cursando:'var(--now-bd)',recursar:'var(--redo-bd)'};
-  document.getElementById('bar').innerHTML = order.map(k => `<span style="width:${cnt(k)/ob.length*100}%;background:${col[k]}"></span>`).join('');
+  const hs = horasPorEstado(order);
+  document.getElementById('bar').innerHTML = order.map(k => `<span style="width:${hs[k]/TOTAL_H*100}%;background:${col[k]}"></span>`).join('');
   document.getElementById('legend').innerHTML = order.map(k => `<span><span class="sw ${k}"></span><b>${cnt(k)}</b>${STATES[k].label}</span>`).join('') +
     `<span><span class="sw none"></span><b>${cnt(null)}</b>Sin cargar</span>`;
-  const elecH = PLAN.filter(m => m.y==='E' && st[m.id]==='aprobada').reduce((a,m)=>a+m.h,0);
-  const pct = Math.round(cnt('aprobada')/ob.length*100);
+  const elecAll = ELECT.filter(m => st[m.id]==='aprobada').reduce((a,m)=>a+m.h,0);
+  const elecH = Math.min(elecAll, HORAS_ELECTIVAS);
+  const nOb = OBLIG.filter(m => st[m.id] === 'aprobada').length;
+  const pps = st['PPS'] === 'aprobada';
+  document.getElementById('pct').innerHTML =
+    `<strong>${pctTxt(hs.aprobada)}</strong><span>de la carrera aprobada` +
+    (hs.final ? `<br><small>${pctTxt(hs.aprobada + hs.final)} si contás las que debés final</small>` : '') + `</span>`;
   document.getElementById('stats').innerHTML =
-    `<span><strong>${pct}%</strong> de obligatorias aprobadas (${cnt('aprobada')} de ${ob.length})</span>` +
-    `<span><strong>${elecH}/${HORAS_ELECTIVAS}</strong> horas de electivas aprobadas</span>`;
+    `<span><strong>${nOb}</strong> de ${OBLIG.length} obligatorias aprobadas</span>` +
+    `<span><strong>${elecH}/${HORAS_ELECTIVAS}</strong> h de electivas${elecAll > HORAS_ELECTIVAS ? ` (tenés ${elecAll} h; el excedente no suma)` : elecH >= HORAS_ELECTIVAS ? ' (cumplidas)' : ''}</span>` +
+    `<span><strong>PPS</strong> ${pps ? 'aprobada' : 'pendiente'}</span>`;
   const av = PLAN.filter(m => needsTaking(m) && canTake(m));
   document.getElementById('availList').innerHTML = av.length
     ? av.map(m => { const ch = clashWith(m.id, activeIds()).length;
