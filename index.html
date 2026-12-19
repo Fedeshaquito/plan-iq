@@ -236,14 +236,52 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
 .fm .hab{color:var(--ink)}
 .nf p{margin:0}
 /* pestañas */
-.tabs{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--paper);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;margin-block:-6px;border-bottom:1px solid var(--line)}
+.tabs{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:var(--paper);padding:calc(6px + env(safe-area-inset-top,0px)) 0 6px;margin-block:-6px;border-bottom:1px solid var(--line)}
 .tab{font:inherit;font-family:var(--f-display);font-weight:600;font-size:17px;letter-spacing:.03em;color:var(--muted);background:transparent;border:0;border-bottom:3px solid transparent;padding:8px 4px 7px;cursor:pointer;display:inline-flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .tab:hover{color:var(--ink)}
 .tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .tab .bd{font-family:var(--f-body);font-size:12px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--fin-bg);border:1px solid var(--fin-bd);color:var(--ink);display:inline-grid;place-items:center;font-variant-numeric:tabular-nums}
-@media (max-width:400px){.tab{font-size:15px;letter-spacing:0}}
+@media (max-width:480px){.tab{font-size:15px;letter-spacing:0;gap:3px}.tab .bd{min-width:18px;height:18px;font-size:11px;padding:0 4px}}
+@media (max-width:370px){.tab{font-size:13.5px}}
 .view{display:grid;gap:18px;min-width:0}
 .view h2.vt{font-size:26px}
+/* calendario académico */
+.calold{margin:0;border:1.5px dashed var(--fin-bd);background:var(--fin-bg);border-radius:8px;padding:8px 12px;font-size:13.5px}
+.calold a,.calsrc a{color:inherit}
+.mesabox{border:1.5px solid var(--fin-bd);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.mesabox .eyebrow{flex-basis:100%}
+.mesabox b{font-family:var(--f-display);font-size:20px}
+.mesabox .cnt{font-weight:700}
+.fm small.mesa{color:var(--ink)}
+.wknav{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.wknav b{font-family:var(--f-display);font-size:18px;min-width:12em}
+.day h3 small{font-family:var(--f-body);font-size:12px;letter-spacing:0;color:var(--muted);text-transform:none;font-weight:400;margin-left:4px}
+.day.nocl h3{color:var(--redo)}
+.nc{border:1.5px dashed var(--redo-bd);background:repeating-linear-gradient(135deg,var(--redo-bg) 0 7px,transparent 7px 10px);border-radius:7px;padding:5px 8px;margin-bottom:6px;font-size:12.5px;line-height:1.25}
+.nc b{color:var(--redo)}
+.cn{border-left:3px solid var(--fin-bd);padding:2px 0 2px 7px;margin-bottom:6px;font-size:12.5px;line-height:1.25;color:var(--muted)}
+.day.nocl .ev{opacity:.5}
+.csec{gap:12px}
+.cnext{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.cnext .ci{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;display:grid;gap:2px;font-size:14px}
+.cnext .ci b{font-family:var(--f-display);font-size:18px}
+.cnext .ci small{color:var(--muted)}
+.ci.t-mesa,.crow.t-mesa .cd{border-color:var(--fin-bd)}
+.ci.t-sin,.crow.t-sin .cd{border-color:var(--redo-bd)}
+.ci.t-cuatri,.crow.t-cuatri .cd{border-color:var(--now-bd)}
+.ctools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.cmes{font-size:16px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:3px;margin:6px 0 4px}
+.clist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.crow{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.crow .cd{border:1.5px solid var(--line);border-radius:7px;text-align:center;padding:3px 2px;font-family:var(--f-display);font-weight:700;font-size:17px;line-height:1.05;font-variant-numeric:tabular-nums}
+.crow .cd small{display:block;font-size:12px;font-weight:600;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}
+.crow.t-mesa .cd{background:var(--fin-bg)}
+.crow.t-sin .cd{background:var(--redo-bg)}
+.crow.t-cuatri .cd{background:var(--now-bg)}
+.crow .cx small{display:block;color:var(--muted);font-size:12.5px}
+.crow.past{opacity:.55}
+.crow.now .cx small{color:var(--ink);font-weight:700}
+.calsrc{margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -264,6 +302,7 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
     <button class="tab" type="button" role="tab" id="t-mapa" data-tab="mapa" aria-controls="v-mapa">Mapa</button>
     <button class="tab" type="button" role="tab" id="t-finales" data-tab="finales" aria-controls="v-finales">Finales <span class="bd" id="bdFin" hidden></span></button>
     <button class="tab" type="button" role="tab" id="t-horarios" data-tab="horarios" aria-controls="v-horarios">Horarios</button>
+    <button class="tab" type="button" role="tab" id="t-calendario" data-tab="calendario" aria-controls="v-calendario">Calendario</button>
     <button class="tab" type="button" role="tab" id="t-respaldo" data-tab="respaldo" aria-controls="v-respaldo">Respaldo</button>
   </nav>
 
@@ -321,6 +360,16 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
       <button class="btn danger" type="button" id="bHorResetOk" hidden>Sí, restaurar</button>
     </div>
     <p class="msg" id="hmsg" role="status" style="margin:0"></p>
+  </section>
+  </div>
+
+  <div class="view" id="v-calendario" role="tabpanel" aria-labelledby="t-calendario" hidden>
+  <section class="box csec" id="calendario" aria-label="Calendario académico">
+    <div class="hhead">
+      <h2>Calendario académico</h2>
+      <span class="hint">UTN Facultad Regional La Plata</span>
+    </div>
+    <div id="cbody"></div>
   </section>
   </div>
 
@@ -814,7 +863,95 @@ function saveDraft(){
 }
 
 // ---------- Sección de horarios ----------
-let hview = 'week', hopt = false;
+let hview = 'week', hopt = false, hwk = 0;
+// ---------- Calendario académico (feriados, días sin clases y turnos de examen) ----------
+// calendario.json lo genera solo, cada semana, el GitHub Action "Actualizar calendario" leyendo la página de la facultad.
+// La app usa el más nuevo entre: el archivo publicado, la última copia guardada (CKEY) y la copia incluida acá abajo.
+const CAL_URLS = ['calendario.json', 'https://raw.githubusercontent.com/Fedeshaquito/plan-iq/main/calendario.json'];
+const CKEY = 'iq-utn-cal-v1', CAL_VIEJO_DIAS = 15, CAL_TIPOS = ['mesa','sin','cuatri','otro'];
+const CAL_EMB = {"fuente":"https://www.frlp.utn.edu.ar/calendario-academico","actualizado":"2026-12-19T17:36:08.583Z","eventos":[{"ini":"2026-03-23","fin":"2026-03-23","desc":"Feriado puente con fines turísticos","tipo":"sin","sinClases":true},{"ini":"2026-03-24","fin":"2026-03-24","desc":"Sin actividad. Día Nacional de la Memoria por la Verdad y la Justicia","tipo":"sin","sinClases":true},{"ini":"2026-03-25","fin":"2026-03-25","desc":"Comienzo Ciclo lectivo 2026. Asignaturas de 2° a 5° año.","tipo":"cuatri","sinClases":false},{"ini":"2026-03-30","fin":"2026-03-30","desc":"Comienzo Ciclo lectivo 2026. Asignaturas de 1°","tipo":"cuatri","sinClases":false},{"ini":"2026-04-02","fin":"2026-04-02","desc":"Día del Veterano y de los Caídos en la Guerra de Malvinas. Sin Actividad.","tipo":"sin","sinClases":true},{"ini":"2026-04-03","fin":"2026-04-03","desc":"Sin actividad. Viernes Santo","tipo":"sin","sinClases":true},{"ini":"2026-04-22","fin":"2026-04-22","desc":"1° Turno Examen Final. Suspensión de clases.","tipo":"mesa","sinClases":true},{"ini":"2026-05-01","fin":"2026-05-01","desc":"Sin actividad. Día del trabajador y la trabajadora.","tipo":"sin","sinClases":true},{"ini":"2026-05-02","fin":"2026-05-02","desc":"Sin actividad. Día del Personal Docente Universitario de la Universidad Tecnológica Nacional","tipo":"sin","sinClases":true},{"ini":"2026-05-19","fin":"2026-05-21","desc":"Actividad Académica - Jornadas de formación profesional","tipo":"otro","sinClases":false},{"ini":"2026-05-25","fin":"2026-05-25","desc":"Sin actividad. Día de la Revolución de Mayo.","tipo":"sin","sinClases":true},{"ini":"2026-05-27","fin":"2026-05-27","desc":"2° Turno Examen final. Suspensión de clases.","tipo":"mesa","sinClases":true},{"ini":"2026-06-15","fin":"2026-06-15","desc":"Sin actividad por el Paso a la inmortalidad del General Martín de Güemes","tipo":"sin","sinClases":true},{"ini":"2026-06-16","fin":"2026-06-16","desc":"3° Turno Examen final. Suspensión de clases.","tipo":"mesa","sinClases":true},{"ini":"2026-06-20","fin":"2026-06-20","desc":"Sin actividad. Día Paso a la inmortalidad del General Manuel Belgrano.","tipo":"sin","sinClases":true},{"ini":"2026-07-09","fin":"2026-07-09","desc":"Sin actividad. Día de la Independencia","tipo":"sin","sinClases":true},{"ini":"2026-07-10","fin":"2026-07-10","desc":"Feriado puente con fines turísticos","tipo":"sin","sinClases":true},{"ini":"2026-07-20","fin":"2026-08-01","desc":"Sin actividad. Receso invernal.","tipo":"sin","sinClases":true},{"ini":"2026-08-03","fin":"2026-08-03","desc":"Continuidad de actividades académicas","tipo":"cuatri","sinClases":false},{"ini":"2026-08-07","fin":"2026-08-07","desc":"4° Turno Examen final. Suspensión de clases","tipo":"mesa","sinClases":true},{"ini":"2026-08-08","fin":"2026-08-08","desc":"Finalización de actividades académicas y presentación definitiva de aprobación directa y no directa de asignaturas del 1° cuatrimestre.","tipo":"cuatri","sinClases":false},{"ini":"2026-08-10","fin":"2026-08-10","desc":"Inicio de actividades académicas. Asignaturas del 2° cuatrimestre.","tipo":"cuatri","sinClases":false},{"ini":"2026-08-17","fin":"2026-08-17","desc":"Sin actividad. Paso a la inmortalidad del Gral. José de San Martín.","tipo":"sin","sinClases":true},{"ini":"2026-08-19","fin":"2026-08-19","desc":"Día de la Universidad Tecnológica Nacional. Sin actividad.","tipo":"sin","sinClases":true},{"ini":"2026-09-21","fin":"2026-09-21","desc":"Sin actividad. Día del Estudiante.","tipo":"sin","sinClases":true},{"ini":"2026-09-22","fin":"2026-09-23","desc":"Semana del estudiante y Jornadas de formación docente. Suspensión de clases.","tipo":"otro","sinClases":true},{"ini":"2026-09-24","fin":"2026-09-24","desc":"Sin actividad. Día de la Facultad Regional La Plata.","tipo":"sin","sinClases":true},{"ini":"2026-09-25","fin":"2026-09-25","desc":"5° Turno Examen final. Suspensión de clases.","tipo":"mesa","sinClases":true},{"ini":"2026-10-12","fin":"2026-10-12","desc":"Día del Respeto a la Diversidad Cultural. Sin actividades.","tipo":"sin","sinClases":true},{"ini":"2026-10-13","fin":"2026-10-13","desc":"6° Turno Examen final. Suspensión de clases.","tipo":"mesa","sinClases":true},{"ini":"2026-11-19","fin":"2026-11-19","desc":"Sin actividad, Aniversario fundación Ciudad de La Plata.","tipo":"sin","sinClases":true},{"ini":"2026-11-23","fin":"2026-11-23","desc":"Sin actividad. Día de la Soberanía Nacional.","tipo":"sin","sinClases":true},{"ini":"2026-11-26","fin":"2026-11-26","desc":"Sin actividad. Día del Trabajador Nodocente.","tipo":"sin","sinClases":true},{"ini":"2026-12-05","fin":"2026-12-05","desc":"Finalización de clases de asignaturas anuales y cuatrimestrales.","tipo":"cuatri","sinClases":false},{"ini":"2026-12-07","fin":"2026-12-07","desc":"Feriado puente con fines turísticos.","tipo":"sin","sinClases":true},{"ini":"2026-12-08","fin":"2026-12-08","desc":"Sin actividad, Inmaculada Concepción de María.","tipo":"sin","sinClases":true},{"ini":"2026-12-14","fin":"2026-12-18","desc":"7° Turno Examen final.","tipo":"mesa","sinClases":false},{"ini":"2026-12-25","fin":"2026-12-25","desc":"Sin actividad. Navidad.","tipo":"sin","sinClases":true},{"ini":"2027-02-01","fin":"2027-02-01","desc":"Inicio curso de ingreso","tipo":"otro","sinClases":false},{"ini":"2027-02-08","fin":"2027-02-09","desc":"Sin actividad. Carnaval.","tipo":"sin","sinClases":true},{"ini":"2027-02-15","fin":"2027-02-19","desc":"8° Turno Examen final.","tipo":"mesa","sinClases":false},{"ini":"2027-02-22","fin":"2027-02-26","desc":"Instancias evaluativas complementarias (Res. 991/ 19 puntos 1, 2, 3).","tipo":"otro","sinClases":false},{"ini":"2027-03-01","fin":"2027-03-05","desc":"9no Turno examen final","tipo":"mesa","sinClases":false},{"ini":"2027-03-15","fin":"2027-03-19","desc":"10mo Turno examen final","tipo":"mesa","sinClases":false},{"ini":"2027-03-22","fin":"2027-03-22","desc":"Inicio Ciclo Lectivo 2027- 2028","tipo":"cuatri","sinClases":false},{"ini":"2027-03-24","fin":"2027-03-24","desc":"Sin actividad. Día Nacional de la Memoria por la Verdad y la Justicia.","tipo":"sin","sinClases":true}]};
+function cleanCal(o){
+  if (!o || typeof o !== 'object' || typeof o.actualizado !== 'string' || !Array.isArray(o.eventos)) return null;
+  const ev = o.eventos.filter(e => e && DATE_RE.test(e.ini) && DATE_RE.test(e.fin) && typeof e.desc === 'string' && e.desc && CAL_TIPOS.includes(e.tipo))
+    .map(e => ({ini:e.ini, fin:e.fin < e.ini ? e.ini : e.fin, desc:e.desc.slice(0, 300), tipo:e.tipo, sinClases:!!e.sinClases}));
+  if (!ev.length || isNaN(Date.parse(o.actualizado))) return null;
+  return {fuente: /^https:\/\//.test(o.fuente || '') ? o.fuente : CAL_EMB.fuente, actualizado:o.actualizado, eventos:ev.sort((a, b) => a.ini.localeCompare(b.ini))};
+}
+let cal = cleanCal(CAL_EMB);
+try { const c = cleanCal(JSON.parse(localStorage.getItem(CKEY) || 'null')); if (c && c.actualizado > cal.actualizado) cal = c; } catch(e) {}
+async function loadCal(){
+  let changed = false;
+  for (const u of CAL_URLS) {
+    try {
+      const r = await fetch(u, {cache:'no-cache'}); if (!r.ok) continue;
+      const c = cleanCal(await r.json());
+      if (c && c.actualizado > cal.actualizado) { cal = c; changed = true; try { localStorage.setItem(CKEY, JSON.stringify(c)); } catch(e) {} }
+    } catch(e) {}
+  }
+  if (changed) { renderFinales(); renderHor(); renderCal(); }
+}
+const pad2 = n => String(n).padStart(2, '0');
+const isoDe = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const hoyISO = () => isoDe(new Date());
+const dnum = s => Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 864e5;
+const DOW = ['dom','lun','mar','mié','jue','vie','sáb'], MES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const MES_L = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+const dow = s => DOW[new Date(dnum(s) * 864e5).getUTCDay()];
+const fCorta = s => `${dow(s)} ${+s.slice(8)} ${MES[+s.slice(5, 7) - 1]}`;
+function fRango(e){
+  if (e.ini === e.fin) return fCorta(e.ini);
+  return e.ini.slice(0, 7) === e.fin.slice(0, 7) ? `${dow(e.ini)} ${+e.ini.slice(8)} al ${dow(e.fin)} ${+e.fin.slice(8)} ${MES[+e.fin.slice(5, 7) - 1]}` : `${fCorta(e.ini)} al ${fCorta(e.fin)}`;
+}
+function faltaTxt(e){
+  const h = dnum(hoyISO()), a = dnum(e.ini), b = dnum(e.fin);
+  if (h > b) return 'ya pasó';
+  if (h >= a) return a === b ? 'es hoy' : 'en curso';
+  const d = a - h; return d === 1 ? 'es mañana' : `faltan ${d} días`;
+}
+const calDesc = d => (d.replace(/\.?\s*Suspensi[oó]n de clases\.?/i, '').replace(/^Sin actividad(es)?( por( el)?)?[.,]?\s*/i, '').replace(/[.,]?\s*Sin actividad(es)?\.?$/i, '').replace(/\.$/, '').trim() || d);
+const proxMesa = () => cal.eventos.find(e => e.tipo === 'mesa' && e.fin >= hoyISO());
+const calViejo = () => (Date.now() - Date.parse(cal.actualizado)) / 864e5 > CAL_VIEJO_DIAS;
+const fLarga = iso => { const d = new Date(iso); return `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`; };
+const calOld = () => calViejo() ? `<p class="calold">⚠️ <b>Calendario sin actualizar desde el ${fLarga(cal.actualizado)}.</b> Puede que las fechas hayan cambiado: revisalas en la <a href="${esc(cal.fuente)}" target="_blank" rel="noopener">página de la facultad</a>.</p>` : '';
+function mesaBox(){
+  const m = proxMesa();
+  if (!m) return `<div class="mesabox"><span class="eyebrow">Próxima mesa de examen</span><span>No hay más turnos de examen en el calendario cargado.</span></div>`;
+  return `<div class="mesabox"><span class="eyebrow">Próxima mesa de examen</span><b>${esc(calDesc(m.desc))}</b><span>${fRango(m)}</span><span class="cnt">${faltaTxt(m)}</span>
+    <span class="hint" style="flex-basis:100%">Es el turno general de la facultad: el día y la hora de cada materia los publica la cátedra o el SIU.</span></div>`;
+}
+let calF = 'all', calPast = false;
+function renderCal(){
+  const hoy = hoyISO(), fut = cal.eventos.filter(e => e.fin >= hoy);
+  const nextOf = t => fut.find(t);
+  const items = [
+    ['Próxima mesa', 'mesa', nextOf(e => e.tipo === 'mesa')],
+    ['Próximo día sin clases', 'sin', nextOf(e => e.sinClases && e.tipo !== 'mesa')],
+    ['Cursada: inicio o fin', 'cuatri', nextOf(e => e.tipo === 'cuatri')],
+  ].filter(x => x[2]);
+  const FIL = [['all','Todo'],['mesa','Mesas'],['sin','Sin clases'],['cuatri','Cursada']];
+  const pass = e => calF === 'all' || (calF === 'sin' ? e.sinClases : e.tipo === calF);
+  const list = (calPast ? cal.eventos : fut).filter(pass);
+  let html = calOld();
+  if (items.length) html += '<div class="cnext">' + items.map(([t, k, e]) => `<div class="ci t-${k}"><span class="eyebrow">${t}</span><b>${esc(calDesc(e.desc))}</b><span>${fRango(e)}</span><small>${faltaTxt(e)}</small></div>`).join('') + '</div>';
+  html += `<div class="ctools"><div class="seg" role="group" aria-label="Filtro del calendario">${FIL.map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${calF === k}">${l}</button>`).join('')}</div>
+    <label class="chk"><input type="checkbox" id="cpast"${calPast ? ' checked' : ''}> Mostrar fechas pasadas</label></div>`;
+  if (!list.length) html += '<p class="empty">No hay fechas para mostrar con este filtro.</p>';
+  else {
+    let mes = '';
+    html += list.map(e => {
+      const m = e.ini.slice(0, 7), head = m !== mes ? `${mes ? '</ul>' : ''}<h3 class="cmes">${MES_L[+m.slice(5) - 1]} ${m.slice(0, 4)}</h3><ul class="clist">` : '';
+      mes = m;
+      const tags = [faltaTxt(e), e.sinClases ? 'sin clases' : ''].filter(Boolean).join(' · ');
+      const dd = e.ini === e.fin ? `${+e.ini.slice(8)}` : (m === e.fin.slice(0, 7) ? `${+e.ini.slice(8)}–${+e.fin.slice(8)}` : `${+e.ini.slice(8)}–${+e.fin.slice(8)}/${+e.fin.slice(5, 7)}`);
+      const cls = e.tipo === 'otro' && e.sinClases ? 'sin' : e.tipo;
+      return `${head}<li class="crow t-${cls}${e.fin < hoy ? ' past' : ''}${e.ini <= hoy && hoy <= e.fin ? ' now' : ''}"><span class="cd">${dd}<small>${MES[+m.slice(5) - 1]}</small></span>
+        <span class="cx">${esc(e.desc)}<small>${e.ini === e.fin ? fCorta(e.ini) : fRango(e)} · ${tags}</small></span></li>`;
+    }).join('') + '</ul>';
+  }
+  html += `<p class="hint calsrc" style="margin-top:6px">Fechas de la <a href="${esc(cal.fuente)}" target="_blank" rel="noopener">página de la facultad</a>, revisadas el ${fLarga(cal.actualizado)}. Se actualizan solas una vez por semana.</p>`;
+  document.getElementById('cbody').innerHTML = html;
+}
+
 function renderHor(){
   const segs = [['week','Mi semana'], ...LEVELS.map(([y]) => [y, y === 'E' ? 'Electivas' : y + '° año'])];
   document.getElementById('hfil').innerHTML = segs.map(([k, l]) => `<button type="button" data-hv="${k}" aria-pressed="${hview === k}">${l}</button>`).join('');
@@ -823,10 +960,24 @@ function renderHor(){
 function renderWeek(){
   const act = activeIds(), opts = hopt ? optionIds().filter(id => !act.includes(id)) : [];
   const head = `<label class="chk"><input type="checkbox" id="hopt"${hopt ? ' checked' : ''}> Sumar las materias que podés cursar (con borde punteado)</label>`;
-  if (!act.length && !opts.length) return head + '<p class="empty">Marcá materias como <b>cursando</b> (azul) para armar tu semana, o sumá las que podés cursar para ver cómo te quedaría.</p>';
+  // Fechas de la semana elegida (hwk = semanas desde la actual; sábado y domingo ya muestran la que viene)
+  const t0 = new Date(); t0.setHours(12, 0, 0, 0);
+  const wd = t0.getDay(), lun = new Date(t0); lun.setDate(t0.getDate() + (wd === 0 ? 1 : wd === 6 ? 2 : 1 - wd) + hwk * 7);
+  const fechas = DAYS_L.map((_, i) => { const d = new Date(lun); d.setDate(lun.getDate() + i); return isoDe(d); });
+  const delDia = f => cal.eventos.filter(e => e.ini <= f && f <= e.fin);
+  const sinCl = f => delDia(f).filter(e => e.sinClases);
+  const dm = f => `${+f.slice(8)}/${+f.slice(5, 7)}`;
+  const nSin = fechas.slice(0, 6).filter(f => sinCl(f).length).length;
+  const nav = `<div class="wknav"><button class="btn sm" type="button" data-wk="-1" aria-label="Semana anterior">◀</button><b>Semana del ${dm(fechas[0])} al ${dm(fechas[5])}</b><button class="btn sm" type="button" data-wk="1" aria-label="Semana siguiente">▶</button>${hwk ? '<button class="btn sm" type="button" data-wk="0">Volver a esta semana</button>' : ''}
+    <span class="hint">${nSin ? `🚫 ${nSin === 1 ? '1 día sin clases' : nSin + ' días sin clases'} esta semana` : 'Sin feriados esta semana'}</span></div>` + calOld();
+  const dayNotes = f => delDia(f).map(e => e.sinClases ? `<div class="nc"><b>🚫 Sin clases</b> · ${esc(calDesc(e.desc))}</div>` : `<div class="cn">📅 ${esc(e.desc)}</div>`).join('');
+  if (!act.length && !opts.length) {
+    const notas = fechas.map((f, i) => delDia(f).length ? `<li><b>${DAYS_L[i]} ${dm(f)}:</b> ${delDia(f).map(e => esc(e.desc)).join(' · ')}</li>` : '').join('');
+    return head + nav + '<p class="empty">Marcá materias como <b>cursando</b> (azul) para armar tu semana, o sumá las que podés cursar para ver cómo te quedaría.</p>' + (notas ? `<ul class="slots" style="padding-left:0">${notas}</ul>` : '');
+  }
   const pairs = [];
   act.forEach((a, i) => act.slice(i + 1).forEach(b => { const ov = clashDetail(a, b); if (ov.length) pairs.push([a, b, ov]); }));
-  let html = head;
+  let html = head + nav;
   if (pairs.length) html += `<div class="clashbox"><b>⏰ ${pairs.length === 1 ? 'Hay 1 choque' : `Hay ${pairs.length} choques`} entre materias que estás cursando</b>
     <ul>${pairs.map(([a, b, ov]) => `<li><b>${a} ${esc(BY[a].name)}</b> y <b>${b} ${esc(BY[b].name)}</b>: ${ov.map(([x, y]) => `${DAYS_L[x[0]]} ${x[1]}–${x[2]} / ${y[1]}–${y[2]}`).join('; ')}</li>`).join('')}</ul>
     <p>${SUGERENCIA}</p></div>`;
@@ -837,7 +988,8 @@ function renderWeek(){
   const nd = evs.some(e => e.x[0] === 5) ? 6 : 5;
   html += `<div class="week" style="grid-template-columns:repeat(${nd},minmax(0,1fr))">` + DAYS_L.slice(0, nd).map((dn, d) => {
     const list = evs.filter(e => e.x[0] === d).sort((a, b) => a.x[1].localeCompare(b.x[1]));
-    return `<div class="day"><h3>${dn}</h3>` + (list.length ? list.map(e => {
+    const f = fechas[d], nocl = sinCl(f).length > 0;
+    return `<div class="day${nocl ? ' nocl' : ''}"><h3>${dn}<small>${dm(f)}</small></h3>` + dayNotes(f) + (list.length ? list.map(e => {
       const hits = act.filter(o => o !== e.id && clashDetail(e.id, o).some(([x]) => x === e.x));
       return `<button type="button" class="ev${e.opt ? ' opt' : ''}${hits.length ? ' hit' : ''}" data-open="${e.id}">
         <span class="t">${e.x[1]}–${e.x[2]}</span><span><b>${e.id}</b> ${esc(BY[e.id].name)}</span>
@@ -866,13 +1018,14 @@ function renderFinales(){
        <div class="pnum"><strong>${fmtN(p.con)}</strong><span>promedio con aplazos${p.na ? ` (${p.na === 1 ? '1 aplazo' : p.na + ' aplazos'})` : ''}</span></div>
        <p class="hint">Sobre ${p.n === 1 ? '1 nota cargada' : p.n + ' notas cargadas'}${p.faltan ? `. Te falta la nota de ${p.faltan === 1 ? '1 materia aprobada' : p.faltan + ' materias aprobadas'}` : ''}${p.na ? '' : '. Si tuviste aplazos, cargalos en la materia para ver el promedio con aplazos'}.</p>`
     : `<p class="empty">Todavía no cargaste notas.${p.faltan ? ` Tenés ${p.faltan === 1 ? '1 materia aprobada' : p.faltan + ' materias aprobadas'}: abrí cada una con el ícono <b>i</b> y poné su nota.` : ' Cuando apruebes materias, cargá la nota desde el ícono <b>i</b>.'}</p>`;
-  const pr = prioridadFinales();
+  const pr = prioridadFinales(), pm = proxMesa();
   document.getElementById('fbody').innerHTML = pr.length
-    ? `<h3 class="fh">Qué final rendir primero</h3>
+    ? `${calOld()}${mesaBox()}<h3 class="fh">Qué final rendir primero</h3>
        <p class="hint" style="margin:0 0 6px">Primero los que más materias te habilitan a cursar apenas los aprobás. Si empatan, el que más materias piden aprobado más adelante${VENC ? ', y después el que vence antes' : ''}. Solo mira las correlativas para cursar del plan.</p>
        <ul class="flist">${pr.map((f, i) => `<li><button type="button" class="frow${f.v && f.v.lvl !== 'ok' ? ' ' + f.v.lvl : ''}" data-open="${f.id}">
          <span class="rk">${i + 1}°</span><span class="n">${f.id}</span><span class="fm"><b>${esc(BY[f.id].name)}</b>
          <small>${habTxt(f)}${f.luego.length ? ` · Más adelante la piden aprobada: ${f.luego.join(', ')}` : ''}</small>
+         <small class="mesa">📅 ${pm ? `Próxima mesa: ${fRango(pm)} · ${faltaTxt(pm)}` : 'Sin próxima mesa en el calendario'}</small>
          ${VENC ? `<small class="${f.v ? f.v.lvl : ''}">${f.v ? (f.v.lvl === 'ok' ? '' : '⏳ ') + vencTxt(f.v) : 'Sin fecha de vencimiento cargada'}</small>` : ''}</span></button></li>`).join('')}</ul>`
     : '<p class="empty">No debés ningún final. Cuando marques una materia como <b>debe final</b> (amarillo), aparece acá ordenada por prioridad.</p>';
 }
@@ -905,10 +1058,10 @@ function renderBadges(){
   const nf = Object.values(st).filter(v => v === 'final').length, b = document.getElementById('bdFin');
   b.hidden = !nf; b.textContent = nf; b.title = nf ? `Debés ${nf === 1 ? '1 final' : nf + ' finales'}` : '';
 }
-function renderAll(){ renderMap(); renderSummary(); renderPanel(); renderFinales(); renderHor(); renderBadges(); }
+function renderAll(){ renderMap(); renderSummary(); renderPanel(); renderFinales(); renderHor(); renderCal(); renderBadges(); }
 
 // pestañas
-const TABS = ['mapa', 'finales', 'horarios', 'respaldo'], TKEY = 'iq-utn-tab-v1';
+const TABS = ['mapa', 'finales', 'horarios', 'calendario', 'respaldo'], TKEY = 'iq-utn-tab-v1';
 let tab = 'mapa';
 try { const t = (location.hash || '').slice(1) || localStorage.getItem(TKEY); if (TABS.includes(t)) tab = t; } catch(e) {}
 function showTab(t, focus){
@@ -941,6 +1094,10 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-hsave]')) { saveDraft(); return; }
   if (e.target.closest('[data-hcancel]')) { editing = null; draft = null; renderPanel(); return; }
   if (e.target.closest('[data-hrevert]')) { const id = editing; delete horEdit[id]; saveHor(); editing = null; draft = null; renderAll(); toast(`La ${id} volvió al horario original.`); return; }
+  const wk = e.target.closest('[data-wk]');
+  if (wk) { hwk = +wk.dataset.wk ? hwk + +wk.dataset.wk : 0; renderHor(); const b = document.querySelector(`[data-wk="${wk.dataset.wk}"]`) || document.querySelector('[data-wk="1"]'); b && b.focus(); return; }
+  const cf = e.target.closest('[data-cf]');
+  if (cf) { calF = cf.dataset.cf; renderCal(); const b = document.querySelector(`[data-cf="${calF}"]`); b && b.focus(); return; }
   const hv = e.target.closest('[data-hv]');
   if (hv) { hview = hv.dataset.hv; renderHor(); return; }
   const cyc = e.target.closest('[data-cycle]');
@@ -963,6 +1120,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { open = null; renderPanel(); applyFocus(); } });
 document.addEventListener('change', e => { if (['xnota','xvenc','xapl'].includes(e.target.id)) { onExtraChange(e.target); return; }
+  if (e.target.id === 'cpast') { calPast = e.target.checked; renderCal(); const c = document.getElementById('cpast'); c && c.focus(); return; }
   if (e.target.id === 'hopt') { hopt = e.target.checked; renderHor(); const c = document.getElementById('hopt'); c && c.focus(); } });
 const hmsg = t => document.getElementById('hmsg').textContent = t;
 document.getElementById('bHorReset').onclick = () => {
@@ -995,6 +1153,9 @@ document.getElementById('bReset').onclick = () => { document.getElementById('bRe
 document.getElementById('bResetOk').onclick = () => { st = {}; save(); ex = cleanExtra(null); saveEx(); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
 
 renderAll();
+loadCal();
+// Si la app queda abierta, a la medianoche se recalculan los días que faltan
+setInterval(() => { if (document.visibilityState === 'visible') { renderFinales(); renderHor(); renderCal(); } }, 30 * 60 * 1000);
 </script>
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

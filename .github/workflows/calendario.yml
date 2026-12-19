@@ -1,0 +1,30 @@
+name: Actualizar calendario
+
+# Lee el calendario académico de la UTN FRLP una vez por semana y actualiza calendario.json.
+# También se puede correr a mano: pestaña Actions → "Actualizar calendario" → Run workflow.
+on:
+  schedule:
+    - cron: '0 9 * * 1'   # lunes 06:00 (hora de Argentina)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Leer la página y generar calendario.json
+        run: node scripts/actualizar-calendario.mjs
+      - name: Guardar cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add calendario.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Calendario académico actualizado"
+          git push
