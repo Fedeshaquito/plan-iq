@@ -282,6 +282,18 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
 .crow.past{opacity:.55}
 .crow.now .cx small{color:var(--ink);font-weight:700}
 .calsrc{margin:0}
+.ci.t-mio,.crow.t-mio .cd{border-color:var(--ink)}
+.crow.t-mio .cd{background:var(--card);box-shadow:inset 0 0 0 1px var(--ink)}
+.crow .cx .acts{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.cn.mio{border-left-color:var(--ink);color:var(--ink)}
+.addf{border:1px solid var(--line);border-radius:8px;padding:0}
+.addf summary{cursor:pointer;padding:9px 12px;font-weight:700;font-size:14.5px}
+.addf[open] summary{border-bottom:1px solid var(--line)}
+.fform{display:grid;gap:10px;padding:12px}
+.fform label{font-size:13px;color:var(--muted);display:grid;gap:3px}
+.fform select,.fform input{font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 7px;min-width:0;width:100%}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fm small.mia{color:var(--ink);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -369,6 +381,23 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
       <h2>Calendario académico</h2>
       <span class="hint">UTN Facultad Regional La Plata</span>
     </div>
+    <details class="addf" id="addf">
+      <summary>＋ Agregar una fecha tuya (parcial, entrega de TP, exposición…)</summary>
+      <form class="fform" id="fform" novalidate>
+        <div class="fgrid">
+          <label>Qué es<select id="ftipo"></select></label>
+          <label>Fecha<input type="date" id="ffecha" required></label>
+          <label>Hora (opcional)<input type="time" id="fhora"></label>
+        </div>
+        <label>Materia (opcional)<select id="fmat"></select></label>
+        <label>Detalle (opcional)<input type="text" id="fdet" maxlength="120" placeholder="Ej.: unidades 1 a 3, aula 204, TP 2 de destilación"></label>
+        <div class="brow" style="margin:0">
+          <button class="btn" type="submit" id="fsave">Guardar fecha</button>
+          <button class="btn" type="button" id="fcancel" hidden>Cancelar</button>
+        </div>
+        <p class="msg" id="fmsg" role="status" style="margin:0"></p>
+      </form>
+    </details>
     <div id="cbody"></div>
   </section>
   </div>
@@ -376,7 +405,7 @@ textarea{width:100%;min-height:70px;margin-top:0;font:12px/1.4 ui-monospace,Menl
   <div class="view" id="v-respaldo" role="tabpanel" aria-labelledby="t-respaldo" hidden>
   <section class="box" aria-label="Respaldo y reinicio">
     <h2 class="vt">Respaldo y reinicio</h2>
-    <p class="hint" style="margin:0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado, y tus notas.</p>
+    <p class="hint" style="margin:0">Para pasar tus datos a otro dispositivo, copiá el código y pegalo allá en este mismo cuadro. Incluye los horarios que hayas editado, tus notas y las fechas que agregaste.</p>
     <textarea id="code" aria-label="Código de respaldo" placeholder="Pegá acá un código de respaldo"></textarea>
     <div class="brow">
       <button class="btn" type="button" id="bCopy">Copiar mi código</button>
@@ -919,33 +948,66 @@ function mesaBox(){
   return `<div class="mesabox"><span class="eyebrow">Próxima mesa de examen</span><b>${esc(calDesc(m.desc))}</b><span>${fRango(m)}</span><span class="cnt">${faltaTxt(m)}</span>
     <span class="hint" style="flex-basis:100%">Es el turno general de la facultad: el día y la hora de cada materia los publica la cátedra o el SIU.</span></div>`;
 }
+// ---------- Fechas propias (parciales, entregas, exposiciones…) ----------
+// Se guardan en FKEY como lista [{id, f:'AAAA-MM-DD', h:'HH:MM' o '', t:tipo, m:id de materia o '', d:detalle}]
+const FKEY = 'iq-utn-fechas-v1';
+const FTIPOS = {parcial:'Parcial', recup:'Recuperatorio', tp:'Entrega de TP', expo:'Exposición', final:'Final', otro:'Otra fecha'};
+const HORA_RE = /^\d\d:\d\d$/;
+function cleanFe(a){
+  return (Array.isArray(a) ? a : []).filter(x => x && DATE_RE.test(x.f) && FTIPOS[x.t]).map(x => ({
+    id:String(x.id || Math.random().toString(36).slice(2, 10)).slice(0, 20), f:x.f, h:HORA_RE.test(x.h || '') ? x.h : '', t:x.t,
+    m:BY[x.m] ? String(x.m) : '', d:typeof x.d === 'string' ? x.d.slice(0, 120) : ''})).slice(0, 500);
+}
+let fe = [];
+try { fe = cleanFe(JSON.parse(localStorage.getItem(FKEY) || '[]')); } catch(e) { fe = []; }
+const saveFe = () => { try { localStorage.setItem(FKEY, JSON.stringify(fe)); } catch(e) {} };
+let feEdit = null, feDel = null;
+const feTitulo = x => FTIPOS[x.t] + (x.m ? ` · ${x.m} ${BY[x.m].name}` : '');
+const feEv = x => ({ini:x.f, fin:x.f, desc:feTitulo(x), tipo:'mio', sinClases:false, mine:x});
+const proxFinalMio = id => fe.filter(x => x.t === 'final' && x.m === id && x.f >= hoyISO()).sort((a, b) => (a.f + a.h).localeCompare(b.f + b.h))[0];
+function fillFeForm(x){
+  document.getElementById('ftipo').innerHTML = Object.entries(FTIPOS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  const act = PLAN.filter(m => st[m.id] === 'cursando'), fin = PLAN.filter(m => st[m.id] === 'final');
+  const grp = (l, ms) => ms.length ? `<optgroup label="${l}">${ms.map(m => `<option value="${m.id}">${m.id} · ${esc(m.name)}</option>`).join('')}</optgroup>` : '';
+  document.getElementById('fmat').innerHTML = '<option value="">Ninguna</option>' + grp('Cursando', act) + grp('Debés final', fin) + grp('Todas', PLAN);
+  document.getElementById('ftipo').value = x ? x.t : 'parcial';
+  document.getElementById('ffecha').value = x ? x.f : '';
+  document.getElementById('fhora').value = x ? x.h : '';
+  document.getElementById('fmat').value = x ? x.m : '';
+  document.getElementById('fdet').value = x ? x.d : '';
+  document.getElementById('fsave').textContent = x ? 'Guardar cambios' : 'Guardar fecha';
+  document.getElementById('fcancel').hidden = !x;
+}
+const fmsg = t => document.getElementById('fmsg').textContent = t;
 let calF = 'all', calPast = false;
 function renderCal(){
-  const hoy = hoyISO(), fut = cal.eventos.filter(e => e.fin >= hoy);
+  const hoy = hoyISO(), todos = [...cal.eventos, ...fe.map(feEv)].sort((a, b) => a.ini.localeCompare(b.ini) || (a.mine ? a.mine.h : '').localeCompare(b.mine ? b.mine.h : ''));
+  const fut = todos.filter(e => e.fin >= hoy);
   const nextOf = t => fut.find(t);
   const items = [
+    ['Tu próxima fecha', 'mio', nextOf(e => e.tipo === 'mio')],
     ['Próxima mesa', 'mesa', nextOf(e => e.tipo === 'mesa')],
     ['Próximo día sin clases', 'sin', nextOf(e => e.sinClases && e.tipo !== 'mesa')],
     ['Cursada: inicio o fin', 'cuatri', nextOf(e => e.tipo === 'cuatri')],
   ].filter(x => x[2]);
-  const FIL = [['all','Todo'],['mesa','Mesas'],['sin','Sin clases'],['cuatri','Cursada']];
+  const FIL = [['all','Todo'],['mio','Mías'],['mesa','Mesas'],['sin','Sin clases'],['cuatri','Cursada']];
   const pass = e => calF === 'all' || (calF === 'sin' ? e.sinClases : e.tipo === calF);
-  const list = (calPast ? cal.eventos : fut).filter(pass);
+  const list = (calPast ? todos : fut).filter(pass);
   let html = calOld();
-  if (items.length) html += '<div class="cnext">' + items.map(([t, k, e]) => `<div class="ci t-${k}"><span class="eyebrow">${t}</span><b>${esc(calDesc(e.desc))}</b><span>${fRango(e)}</span><small>${faltaTxt(e)}</small></div>`).join('') + '</div>';
+  if (items.length) html += '<div class="cnext">' + items.map(([t, k, e]) => `<div class="ci t-${k}"><span class="eyebrow">${t}</span><b>${esc(e.mine ? e.desc : calDesc(e.desc))}</b><span>${fRango(e)}${e.mine && e.mine.h ? ' · ' + e.mine.h + ' h' : ''}</span><small>${faltaTxt(e)}</small></div>`).join('') + '</div>';
   html += `<div class="ctools"><div class="seg" role="group" aria-label="Filtro del calendario">${FIL.map(([k, l]) => `<button type="button" data-cf="${k}" aria-pressed="${calF === k}">${l}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="cpast"${calPast ? ' checked' : ''}> Mostrar fechas pasadas</label></div>`;
-  if (!list.length) html += '<p class="empty">No hay fechas para mostrar con este filtro.</p>';
+  if (!list.length) html += `<p class="empty">${calF === 'mio' ? 'Todavía no agregaste fechas. Usá <b>＋ Agregar una fecha tuya</b>, arriba.' : 'No hay fechas para mostrar con este filtro.'}</p>`;
   else {
     let mes = '';
     html += list.map(e => {
       const m = e.ini.slice(0, 7), head = m !== mes ? `${mes ? '</ul>' : ''}<h3 class="cmes">${MES_L[+m.slice(5) - 1]} ${m.slice(0, 4)}</h3><ul class="clist">` : '';
       mes = m;
-      const tags = [faltaTxt(e), e.sinClases ? 'sin clases' : ''].filter(Boolean).join(' · ');
+      const x = e.mine, tags = [x && x.h ? x.h + ' h' : '', faltaTxt(e), e.sinClases ? 'sin clases' : ''].filter(Boolean).join(' · ');
       const dd = e.ini === e.fin ? `${+e.ini.slice(8)}` : (m === e.fin.slice(0, 7) ? `${+e.ini.slice(8)}–${+e.fin.slice(8)}` : `${+e.ini.slice(8)}–${+e.fin.slice(8)}/${+e.fin.slice(5, 7)}`);
       const cls = e.tipo === 'otro' && e.sinClases ? 'sin' : e.tipo;
       return `${head}<li class="crow t-${cls}${e.fin < hoy ? ' past' : ''}${e.ini <= hoy && hoy <= e.fin ? ' now' : ''}"><span class="cd">${dd}<small>${MES[+m.slice(5) - 1]}</small></span>
-        <span class="cx">${esc(e.desc)}<small>${e.ini === e.fin ? fCorta(e.ini) : fRango(e)} · ${tags}</small></span></li>`;
+        <span class="cx">${x ? `<b>${esc(e.desc)}</b>${x.d ? ` · ${esc(x.d)}` : ''}` : esc(e.desc)}<small>${e.ini === e.fin ? fCorta(e.ini) : fRango(e)} · ${tags}</small>${x ? `<span class="acts"><button class="btn sm" type="button" data-fedit="${esc(x.id)}">Editar</button><button class="btn sm danger" type="button" data-fdel="${esc(x.id)}">${feDel === x.id ? 'Sí, borrar' : 'Borrar'}</button></span>` : ''}</span></li>`;
     }).join('') + '</ul>';
   }
   html += `<p class="hint calsrc" style="margin-top:6px">Fechas de la <a href="${esc(cal.fuente)}" target="_blank" rel="noopener">página de la facultad</a>, revisadas el ${fLarga(cal.actualizado)}. Se actualizan solas una vez por semana.</p>`;
@@ -970,9 +1032,10 @@ function renderWeek(){
   const nSin = fechas.slice(0, 6).filter(f => sinCl(f).length).length;
   const nav = `<div class="wknav"><button class="btn sm" type="button" data-wk="-1" aria-label="Semana anterior">◀</button><b>Semana del ${dm(fechas[0])} al ${dm(fechas[5])}</b><button class="btn sm" type="button" data-wk="1" aria-label="Semana siguiente">▶</button>${hwk ? '<button class="btn sm" type="button" data-wk="0">Volver a esta semana</button>' : ''}
     <span class="hint">${nSin ? `🚫 ${nSin === 1 ? '1 día sin clases' : nSin + ' días sin clases'} esta semana` : 'Sin feriados esta semana'}</span></div>` + calOld();
-  const dayNotes = f => delDia(f).map(e => e.sinClases ? `<div class="nc"><b>🚫 Sin clases</b> · ${esc(calDesc(e.desc))}</div>` : `<div class="cn">📅 ${esc(e.desc)}</div>`).join('');
+  const misDia = f => fe.filter(x => x.f === f).sort((a, b) => a.h.localeCompare(b.h));
+  const dayNotes = f => misDia(f).map(x => `<div class="cn mio">📝 <b>${esc(feTitulo(x))}</b>${x.h ? ' · ' + x.h + ' h' : ''}${x.d ? ' · ' + esc(x.d) : ''}</div>`).join('') + delDia(f).map(e => e.sinClases ? `<div class="nc"><b>🚫 Sin clases</b> · ${esc(calDesc(e.desc))}</div>` : `<div class="cn">📅 ${esc(e.desc)}</div>`).join('');
   if (!act.length && !opts.length) {
-    const notas = fechas.map((f, i) => delDia(f).length ? `<li><b>${DAYS_L[i]} ${dm(f)}:</b> ${delDia(f).map(e => esc(e.desc)).join(' · ')}</li>` : '').join('');
+    const notas = fechas.map((f, i) => delDia(f).length || misDia(f).length ? `<li><b>${DAYS_L[i]} ${dm(f)}:</b> ${[...misDia(f).map(x => '📝 ' + esc(feTitulo(x)) + (x.h ? ' ' + x.h + ' h' : '')), ...delDia(f).map(e => esc(e.desc))].join(' · ')}</li>` : '').join('');
     return head + nav + '<p class="empty">Marcá materias como <b>cursando</b> (azul) para armar tu semana, o sumá las que podés cursar para ver cómo te quedaría.</p>' + (notas ? `<ul class="slots" style="padding-left:0">${notas}</ul>` : '');
   }
   const pairs = [];
@@ -1025,7 +1088,7 @@ function renderFinales(){
        <ul class="flist">${pr.map((f, i) => `<li><button type="button" class="frow${f.v && f.v.lvl !== 'ok' ? ' ' + f.v.lvl : ''}" data-open="${f.id}">
          <span class="rk">${i + 1}°</span><span class="n">${f.id}</span><span class="fm"><b>${esc(BY[f.id].name)}</b>
          <small>${habTxt(f)}${f.luego.length ? ` · Más adelante la piden aprobada: ${f.luego.join(', ')}` : ''}</small>
-         <small class="mesa">📅 ${pm ? `Próxima mesa: ${fRango(pm)} · ${faltaTxt(pm)}` : 'Sin próxima mesa en el calendario'}</small>
+         ${(m => m ? `<small class="mia">📝 Tu fecha: ${fCorta(m.f)}${m.h ? ' ' + m.h + ' h' : ''} · ${faltaTxt({ini:m.f, fin:m.f})}</small>` : `<small class="mesa">📅 ${pm ? `Próxima mesa: ${fRango(pm)} · ${faltaTxt(pm)}` : 'Sin próxima mesa en el calendario'}</small>`)(proxFinalMio(f.id))}
          ${VENC ? `<small class="${f.v ? f.v.lvl : ''}">${f.v ? (f.v.lvl === 'ok' ? '' : '⏳ ') + vencTxt(f.v) : 'Sin fecha de vencimiento cargada'}</small>` : ''}</span></button></li>`).join('')}</ul>`
     : '<p class="empty">No debés ningún final. Cuando marques una materia como <b>debe final</b> (amarillo), aparece acá ordenada por prioridad.</p>';
 }
@@ -1096,6 +1159,14 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-hrevert]')) { const id = editing; delete horEdit[id]; saveHor(); editing = null; draft = null; renderAll(); toast(`La ${id} volvió al horario original.`); return; }
   const wk = e.target.closest('[data-wk]');
   if (wk) { hwk = +wk.dataset.wk ? hwk + +wk.dataset.wk : 0; renderHor(); const b = document.querySelector(`[data-wk="${wk.dataset.wk}"]`) || document.querySelector('[data-wk="1"]'); b && b.focus(); return; }
+  const fed = e.target.closest('[data-fedit]');
+  if (fed) { const x = fe.find(y => y.id === fed.dataset.fedit); if (!x) return; feEdit = x.id; feDel = null; fillFeForm(x); fmsg('Editando la fecha. Cambiá lo que quieras y guardá.');
+    const d = document.getElementById('addf'); d.open = true; d.scrollIntoView({block:'nearest'}); document.getElementById('ftipo').focus({preventScroll:true}); return; }
+  const fdl = e.target.closest('[data-fdel]');
+  if (fdl) { const id = fdl.dataset.fdel;
+    if (feDel !== id) { feDel = id; renderCal(); const b = document.querySelector(`[data-fdel="${CSS.escape(id)}"]`); b && b.focus(); return; }
+    const x = fe.find(y => y.id === id); fe = fe.filter(y => y.id !== id); feDel = null; saveFe(); renderCal(); renderHor(); renderFinales(); toast(`Se borró: ${x ? feTitulo(x) : 'la fecha'}.`); return; }
+  if (feDel && !e.target.closest('[data-fdel]')) { feDel = null; renderCal(); }
   const cf = e.target.closest('[data-cf]');
   if (cf) { calF = cf.dataset.cf; renderCal(); const b = document.querySelector(`[data-cf="${calF}"]`); b && b.focus(); return; }
   const hv = e.target.closest('[data-hv]');
@@ -1133,7 +1204,7 @@ document.getElementById('bHorResetOk').onclick = () => { horEdit = {}; saveHor()
 // respaldo
 const msg = t => document.getElementById('msg').textContent = t;
 document.getElementById('bCopy').onclick = () => {
-  const code = btoa(unescape(encodeURIComponent(JSON.stringify(Object.keys(horEdit).length || !exEmpty() ? {st, ...(Object.keys(horEdit).length ? {hor:horEdit} : {}), ...(exEmpty() ? {} : {ex})} : st))));
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(Object.keys(horEdit).length || !exEmpty() || fe.length ? {st, ...(Object.keys(horEdit).length ? {hor:horEdit} : {}), ...(exEmpty() ? {} : {ex}), ...(fe.length ? {fe} : {})} : st))));
   const ta = document.getElementById('code'); ta.value = code;
   navigator.clipboard?.writeText(code).then(() => msg('Código copiado.'), () => { ta.select(); msg('Seleccioná y copiá el código del cuadro.'); })
     ?? (ta.select(), msg('Seleccioná y copiá el código del cuadro.'));
@@ -1146,12 +1217,27 @@ document.getElementById('bLoad').onclick = () => {
     st = clean; save();
     const hn = isNew && obj.hor ? Object.keys(horEdit = cleanHor(obj.hor)).length : 0; if (hn) saveHor();
     const xn = isNew && obj.ex ? ((ex = cleanExtra(obj.ex)), saveEx(), Object.keys(ex.nota).length) : 0;
-    renderAll(); msg(`Listo, se cargaron ${Object.keys(clean).length} materias${hn ? `, ${hn} horarios editados` : ''}${xn ? `, ${xn} notas` : ''}.`);
+    const fn = isNew && obj.fe ? ((fe = cleanFe(obj.fe)), saveFe(), fe.length) : 0;
+    fillFeForm(null); renderAll(); msg(`Listo, se cargaron ${Object.keys(clean).length} materias${hn ? `, ${hn} horarios editados` : ''}${xn ? `, ${xn} notas` : ''}${fn ? `, ${fn} fechas tuyas` : ''}.`);
   } catch(e) { msg('Ese código no es válido. Copialo de nuevo completo desde el otro dispositivo.'); }
 };
-document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados y las notas.'); };
-document.getElementById('bResetOk').onclick = () => { st = {}; save(); ex = cleanExtra(null); saveEx(); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
+document.getElementById('bReset').onclick = () => { document.getElementById('bResetOk').hidden = false; msg('Esto borra todos los estados cargados, las notas y tus fechas.'); };
+document.getElementById('bResetOk').onclick = () => { st = {}; save(); ex = cleanExtra(null); saveEx(); fe = []; saveFe(); fillFeForm(null); open = null; renderAll(); document.getElementById('bResetOk').hidden = true; msg('Se borró todo.'); };
 
+document.getElementById('fform').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = document.getElementById('ffecha').value, h = document.getElementById('fhora').value;
+  if (!DATE_RE.test(f)) { fmsg('Poné la fecha.'); document.getElementById('ffecha').focus(); return; }
+  const x = {id:feEdit || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), f, h:HORA_RE.test(h) ? h : '', t:document.getElementById('ftipo').value,
+    m:document.getElementById('fmat').value, d:document.getElementById('fdet').value.trim().slice(0, 120)};
+  const nueva = !feEdit;
+  fe = nueva ? [...fe, x] : fe.map(y => y.id === feEdit ? x : y); feEdit = null; saveFe();
+  fillFeForm(null); renderCal(); renderHor(); renderFinales();
+  fmsg(`${nueva ? 'Agregada' : 'Guardada'}: ${feTitulo(x)}, ${fCorta(x.f)}${x.h ? ' ' + x.h + ' h' : ''}.`);
+});
+document.getElementById('addf').addEventListener('toggle', e => { if (e.target.open && !feEdit) { const v = ['ftipo','ffecha','fhora','fmat','fdet'].map(i => document.getElementById(i).value); fillFeForm(null); ['ftipo','ffecha','fhora','fmat','fdet'].forEach((i, k) => document.getElementById(i).value = v[k]); } });
+document.getElementById('fcancel').onclick = () => { feEdit = null; fillFeForm(null); fmsg(''); };
+fillFeForm(null);
 renderAll();
 loadCal();
 // Si la app queda abierta, a la medianoche se recalculan los días que faltan

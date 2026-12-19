@@ -15,3 +15,5 @@ La pestaña **Calendario** muestra lo que viene del [calendario académico de la
 Las fechas salen de `calendario.json`, que se actualiza solo: el GitHub Action **Actualizar calendario** (`.github/workflows/calendario.yml`) corre todos los lunes, lee la página con `scripts/actualizar-calendario.mjs` y guarda el archivo si cambió. Para correrlo a mano: pestaña *Actions* → *Actualizar calendario* → *Run workflow*.
 
 Si la página cambia de formato, pasa a ser un PDF o está caída, el Action falla (GitHub avisa por mail) y no toca el archivo. La app sigue con las últimas fechas y, si pasaron más de 15 días sin actualizar, muestra "Calendario sin actualizar desde…". Ojo: es el turno general de la facultad; el día de cada materia dentro del turno no figura en esa página.
+
+En la misma pestaña se pueden **agregar fechas propias** (parciales, recuperatorios, entregas de TP, exposiciones, finales con su día y hora). Se guardan en `localStorage` con la clave `iq-utn-fechas-v1`, aparecen en *Mi semana* y entran en el código de respaldo (campo `fe`). Si cargás un final con materia, en *Finales* se muestra tu fecha en vez del turno general.
