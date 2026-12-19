@@ -1,6 +1,6 @@
 {
  "fuente": "https://www.frlp.utn.edu.ar/calendario-academico",
- "actualizado": "2026-12-19T17:36:08.583Z",
+ "actualizado": "2026-12-19T17:40:37.400Z",
  "eventos": [
   {
    "ini": "2026-03-23",
@@ -291,7 +291,7 @@
   },
   {
    "ini": "2027-02-22",
-   "fin": "2027-02-26",
+   "fin": "2027-02-22",
    "desc": "Instancias evaluativas complementarias (Res. 991/ 19 puntos 1, 2, 3).",
    "tipo": "otro",
    "sinClases": false
